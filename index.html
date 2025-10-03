@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Gastos Avanzado</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Chart.js para gráficos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar con modo oscuro -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-wallet2"></i> Gestor de Gastos
+            </a>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-outline-secondary btn-sm me-2" id="exportBtn">
+                    <i class="bi bi-download"></i> Exportar CSV
+                </button>
+                <button class="btn btn-outline-dark btn-sm" id="themeToggle">
+                    <i class="bi bi-moon-fill"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- Sección de configuración de presupuesto -->
+        <div id="budgetSetup" class="card shadow-lg border-0 mb-4 fade-in">
+            <div class="card-body text-center p-5">
+                <h1 class="display-4 fw-bold text-primary mb-3">Gestor de Gastos</h1>
+                <p class="text-muted mb-4">Controla tus finanzas de manera sencilla</p>
+                
+                <div class="budget-config">
+                    <h3 class="mb-3">Configura tu presupuesto</h3>
+                    <p class="text-muted">Ingresa tu presupuesto inicial para comenzar</p>
+                    
+                    <div class="input-group input-group-lg justify-content-center mb-4">
+                        <span class="input-group-text bg-primary text-white fs-3">$</span>
+                        <input type="number" class="form-control form-control-lg text-center" 
+                               id="initialBudget" placeholder="100" min="0" step="0.01">
+                    </div>
+                    
+                    <button class="btn btn-primary btn-lg px-5 py-3" id="startBtn">
+                        <i class="bi bi-play-circle"></i> Comenzar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección principal de la aplicación -->
+        <div id="mainApp" class="d-none">
+            <!-- Resumen financiero -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card shadow-sm border-0 card-hover">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Presupuesto Total</h6>
+                            <h2 class="text-primary fw-bold" id="totalBudget">$0.00</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card shadow-sm border-0 card-hover">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Gastado</h6>
+                            <h2 class="text-danger fw-bold" id="totalSpent">$0.00</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card shadow-sm border-0 card-hover">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Disponible</h6>
+                            <h2 class="text-success fw-bold" id="available">$0.00</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estadísticas avanzadas -->
+            <div class="card shadow-sm border-0 mb-4 fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-graph-up"></i> Estadísticas Generales
+                        </h5>
+                        <button class="btn btn-sm btn-outline-primary" id="viewDetailedStatsBtn">
+                            <i class="bi bi-bar-chart-line"></i> Ver Detalle
+                        </button>
+                    </div>
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-2">
+                            <div class="stat-card">
+                                <i class="bi bi-receipt-cutoff text-primary fs-4"></i>
+                                <small class="text-muted d-block mt-2">Total Gastos</small>
+                                <p class="fw-bold fs-5 mb-0" id="statsTotal">0</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <div class="stat-card">
+                                <i class="bi bi-calculator text-success fs-4"></i>
+                                <small class="text-muted d-block mt-2">Promedio</small>
+                                <p class="fw-bold fs-5 mb-0" id="statsAverage">$0.00</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <div class="stat-card">
+                                <i class="bi bi-arrow-up-circle text-danger fs-4"></i>
+                                <small class="text-muted d-block mt-2">Gasto Mayor</small>
+                                <p class="fw-bold fs-5 mb-0" id="statsMax">$0.00</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <div class="stat-card">
+                                <i class="bi bi-arrow-down-circle text-info fs-4"></i>
+                                <small class="text-muted d-block mt-2">Gasto Menor</small>
+                                <p class="fw-bold fs-5 mb-0" id="statsMin">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Barra de progreso del presupuesto -->
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <small class="text-muted">Uso del Presupuesto</small>
+                            <small class="fw-bold" id="budgetPercentage">0%</small>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" 
+                                 id="budgetProgressBar" 
+                                 style="width: 0%">
+                                <span id="budgetProgressText">$0.00 / $0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de estadísticas detalladas (oculto por defecto) -->
+            <div class="card shadow-sm border-0 mb-4 fade-in d-none" id="detailedStatsPanel">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-bar-chart-line-fill"></i> Estadísticas Detalladas
+                        </h5>
+                        <button class="btn btn-sm btn-outline-secondary" id="closeDetailedStatsBtn">
+                            <i class="bi bi-x-lg"></i> Cerrar
+                        </button>
+                    </div>
+
+                    <div class="row">
+                        <!-- Gráfico de barras por categoría -->
+                        <div class="col-md-6 mb-4">
+                            <div class="stats-section">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-bar-chart"></i> Comparativa por Categoría
+                                </h6>
+                                <canvas id="categoryBarChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Top 5 gastos más altos -->
+                        <div class="col-md-6 mb-4">
+                            <div class="stats-section">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-trophy"></i> Top 5 Gastos Más Altos
+                                </h6>
+                                <div id="topExpensesList" class="top-expenses-list">
+                                    <!-- Se llenará dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Estadísticas por categoría -->
+                        <div class="col-md-12 mb-4">
+                            <div class="stats-section">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-tags"></i> Desglose por Categoría
+                                </h6>
+                                <div id="categoryBreakdown" class="category-breakdown">
+                                    <!-- Se llenará dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Métricas adicionales -->
+                        <div class="col-md-12">
+                            <div class="stats-section">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-info-circle"></i> Métricas Adicionales
+                                </h6>
+                                <div class="row text-center">
+                                    <div class="col-md-3 mb-3">
+                                        <div class="metric-card">
+                                            <i class="bi bi-percent text-warning fs-3"></i>
+                                            <p class="text-muted small mb-1 mt-2">% Gastado</p>
+                                            <h4 class="fw-bold mb-0" id="percentSpent">0%</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <div class="metric-card">
+                                            <i class="bi bi-cash-stack text-success fs-3"></i>
+                                            <p class="text-muted small mb-1 mt-2">Ahorro Potencial</p>
+                                            <h4 class="fw-bold mb-0" id="potentialSavings">$0.00</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <div class="metric-card">
+                                            <i class="bi bi-calendar-week text-info fs-3"></i>
+                                            <p class="text-muted small mb-1 mt-2">Gasto Diario Prom.</p>
+                                            <h4 class="fw-bold mb-0" id="dailyAverage">$0.00</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <div class="metric-card">
+                                            <i class="bi bi-star text-primary fs-3"></i>
+                                            <p class="text-muted small mb-1 mt-2">Categoría Principal</p>
+                                            <h4 class="fw-bold mb-0" id="topCategory">N/A</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Columna izquierda: Formulario y gráfico -->
+                <div class="col-lg-5 mb-4">
+                    <!-- Formulario de nuevo gasto -->
+                    <div class="card shadow-sm border-0 mb-4 fade-in">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="bi bi-plus-circle"></i> Agregar Nuevo Gasto
+                            </h5>
+                            
+                            <form id="expenseForm">
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Descripción</label>
+                                    <input type="text" class="form-control" id="description" 
+                                           placeholder="¿En qué gastaste?" required>
+                                    <div class="invalid-feedback">Por favor ingresa una descripción</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="amount" class="form-label">Monto</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="amount" 
+                                               placeholder="0.00" min="0.01" step="0.01" required>
+                                        <div class="invalid-feedback">Ingresa un monto válido</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Categoría</label>
+                                    <div class="d-flex flex-wrap gap-2" id="categoryButtons">
+                                        <button type="button" class="btn btn-outline-primary category-btn" data-category="Salud">
+                                            <i class="bi bi-heart-pulse"></i> Salud
+                                        </button>
+                                        <button type="button" class="btn btn-outline-success category-btn" data-category="Comida">
+                                            <i class="bi bi-cup-straw"></i> Comida
+                                        </button>
+                                        <button type="button" class="btn btn-outline-warning category-btn" data-category="Casa">
+                                            <i class="bi bi-house"></i> Casa
+                                        </button>
+                                        <button type="button" class="btn btn-outline-info category-btn" data-category="Carro">
+                                            <i class="bi bi-car-front"></i> Carro
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger category-btn" data-category="Entretenimiento">
+                                            <i class="bi bi-controller"></i> Entretenimiento
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary category-btn" data-category="Otros">
+                                            <i class="bi bi-three-dots"></i> Otros
+                                        </button>
+                                    </div>
+                                    <input type="hidden" id="category" required>
+                                    <div class="invalid-feedback d-block" id="categoryError"></div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100" id="submitBtn">
+                                    <i class="bi bi-plus-lg"></i> Agregar Gasto
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico de gastos por categoría -->
+                    <div class="card shadow-sm border-0 fade-in">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="bi bi-pie-chart"></i> Gastos por Categoría
+                            </h5>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna derecha: Lista de gastos -->
+                <div class="col-lg-7">
+                    <div class="card shadow-sm border-0 fade-in">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-list-ul"></i> Mis Gastos
+                                </h5>
+                                <span class="badge bg-primary" id="expenseCount">0 gastos registrados</span>
+                            </div>
+
+                            <!-- Búsqueda y filtros -->
+                            <div class="mb-3">
+                                <div class="input-group mb-2">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-search"></i>
+                                    </span>
+                                    <input type="text" class="form-control" id="searchInput" 
+                                           placeholder="Buscar gastos...">
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-2" id="filterButtons">
+                                    <button class="btn btn-sm btn-primary filter-btn active" data-filter="Todas">
+                                        Todas
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="Salud">
+                                        Salud
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success filter-btn" data-filter="Comida">
+                                        Comida
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="Casa">
+                                        Casa
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info filter-btn" data-filter="Carro">
+                                        Carro
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger filter-btn" data-filter="Entretenimiento">
+                                        Entretenimiento
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary filter-btn" data-filter="Otros">
+                                        Otros
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Lista de gastos -->
+                            <div id="expensesList" class="expenses-list">
+                                <!-- Los gastos se agregarán aquí dinámicamente -->
+                            </div>
+
+                            <!-- Estado vacío -->
+                            <div id="emptyState" class="text-center py-5">
+                                <i class="bi bi-receipt text-muted" style="font-size: 4rem;"></i>
+                                <p class="text-muted mt-3">No hay gastos registrados</p>
+                                <p class="text-muted small">Haz clic en el botón + para agregar tu primer gasto</p>
+                            </div>
+
+                            <!-- Botones de acción -->
+                            <div class="d-flex justify-content-between mt-3">
+                                <button class="btn btn-danger" id="resetBtn">
+                                    <i class="bi bi-trash"></i> Resetear Todo
+                                </button>
+                                <button class="btn btn-primary" id="changeBudgetBtn">
+                                    <i class="bi bi-arrow-left-circle"></i> Cambiar Presupuesto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- App JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
